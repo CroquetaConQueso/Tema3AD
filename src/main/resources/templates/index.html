@@ -98,7 +98,7 @@
 
             <div class="search-actions">
                 <button type="submit" class="btn btn-primary">Buscar</button>
-                <button type="reset" class="btn btn-secondary">Limpiar</button>
+                <a th:href="@{/?tab=estudiantes}" class="btn btn-secondary">Limpiar</a>
                 <a th:href="@{/estudiantes/nuevo}" class="btn btn-success">Nuevo estudiante</a>
             </div>
         </form>
@@ -228,7 +228,7 @@
 
             <div class="search-actions">
                 <button type="submit" class="btn btn-primary">Buscar</button>
-                <button type="reset" class="btn btn-secondary">Limpiar</button>
+                <a th:href="@{/?tab=cursos}" class="btn btn-secondary">Limpiar</a>
                 <a th:href="@{/cursos/nuevo}" class="btn btn-success">Nuevo curso</a>
             </div>
         </form>
@@ -353,7 +353,7 @@
 
             <div class="search-actions">
                 <button type="submit" class="btn btn-primary">Buscar</button>
-                <button type="reset" class="btn btn-secondary">Limpiar</button>
+                <a th:href="@{/?tab=matriculas}" class="btn btn-secondary">Limpiar</a>
                 <a th:href="@{/matriculas/nueva}" class="btn btn-success">Nueva matrícula</a>
             </div>
         </form>
@@ -431,17 +431,47 @@
     </section>
 </main>
 
+<!-- MODAL PARA INSPECCIÓN (individual o múltiple) -->
+<div id="inspect-modal" class="inspect-modal-overlay">
+    <div class="inspect-modal-box">
+        <div class="inspect-modal-header">
+            <span class="inspect-modal-title">Detalle de la selección</span>
+            <button type="button" class="inspect-modal-close">&times;</button>
+        </div>
+        <div id="inspect-modal-body" class="inspect-modal-body"></div>
+    </div>
+</div>
+
 <footer id="main-footer">
     <p>
         @Copyright. Carlos Torres León. Todos los derechos reservados Nombre de la empresa
     </p>
 </footer>
 
-<!-- SCRIPT INLINE: checkbox "seleccionar todos" + inspecciones -->
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-    // Solo para comprobar que el JS se ha cargado
     console.log("JS de index.html cargado.");
+
+    const modal = document.getElementById("inspect-modal");
+    const modalBody = document.getElementById("inspect-modal-body");
+    const modalClose = document.querySelector(".inspect-modal-close");
+
+    function abrirModal(texto) {
+        modalBody.textContent = texto;
+        modal.classList.add("open");
+    }
+
+    function cerrarModal() {
+        modal.classList.remove("open");
+        modalBody.textContent = "";
+    }
+
+    modalClose.addEventListener("click", cerrarModal);
+    modal.addEventListener("click", function (e) {
+        if (e.target === modal) {
+            cerrarModal();
+        }
+    });
 
     // ====== CHECK-ALL POR TABLA ======
     const checkAllBoxes = Array.from(document.querySelectorAll(".check-all"));
@@ -461,18 +491,87 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
-    // ====== INSPECCIONAR INDIVIDUAL (alert claro) ======
+    // ====== FUNCIÓN AUXILIAR: DETALLE POR FILA SEGÚN TIPO ======
+    function getDetalleFila(tipo, row, id) {
+        const celdas = row.querySelectorAll("td");
+        let detalle = "";
+
+        if (tipo === "estudiante" || tipo === "estudiantes") {
+            const dni      = celdas[1]?.textContent.trim() || "";
+            const nombre   = celdas[2]?.textContent.trim() || "";
+            const apellidos= celdas[3]?.textContent.trim() || "";
+            const fnac     = celdas[4]?.textContent.trim() || "";
+            const email    = celdas[5]?.textContent.trim() || "";
+            const telefono = celdas[6]?.textContent.trim() || "";
+            const falta    = celdas[7]?.textContent.trim() || "";
+            const activo   = celdas[8]?.textContent.trim() || "";
+
+            detalle =
+                "Estudiante (ID " + id + ")\n" +
+                "DNI: " + dni + "\n" +
+                "Nombre: " + nombre + "\n" +
+                "Apellidos: " + apellidos + "\n" +
+                "Fecha de nacimiento: " + fnac + "\n" +
+                "Email: " + email + "\n" +
+                "Teléfono: " + telefono + "\n" +
+                "Fecha de alta: " + falta + "\n" +
+                "Activo: " + activo;
+        } else if (tipo === "curso" || tipo === "cursos") {
+            const codigo   = celdas[1]?.textContent.trim() || "";
+            const nombre   = celdas[2]?.textContent.trim() || "";
+            const finicio  = celdas[3]?.textContent.trim() || "";
+            const ffin     = celdas[4]?.textContent.trim() || "";
+            const precio   = celdas[5]?.textContent.trim() || "";
+            const activo   = celdas[6]?.textContent.trim() || "";
+
+            detalle =
+                "Curso (ID " + id + ")\n" +
+                "Código: " + codigo + "\n" +
+                "Nombre: " + nombre + "\n" +
+                "Fecha inicio: " + finicio + "\n" +
+                "Fecha fin: " + ffin + "\n" +
+                "Precio: " + precio + "\n" +
+                "Activo: " + activo;
+        } else if (tipo === "matricula" || tipo === "matriculas") {
+            const estudiante = celdas[1]?.textContent.trim() || "";
+            const curso      = celdas[2]?.textContent.trim() || "";
+            const fmat       = celdas[3]?.textContent.trim() || "";
+            const formaPago  = celdas[4]?.textContent.trim() || "";
+            const pagado     = celdas[5]?.textContent.trim() || "";
+
+            detalle =
+                "Matrícula (ID " + id + ")\n" +
+                "Estudiante: " + estudiante + "\n" +
+                "Curso: " + curso + "\n" +
+                "Fecha de matrícula: " + fmat + "\n" +
+                "Forma de pago: " + formaPago + "\n" +
+                "Pagado: " + pagado;
+        } else {
+            detalle = "Elemento (ID " + id + ")";
+        }
+
+        return detalle;
+    }
+
+    // ====== INSPECCIONAR INDIVIDUAL ======
     const inspectButtons = Array.from(document.querySelectorAll(".btn-inspect"));
 
     inspectButtons.forEach(function (btn) {
         btn.addEventListener("click", function () {
             const tipo = btn.dataset.tipo || "elemento";
             const id = btn.dataset.id;
-            alert("Inspeccionar " + tipo + " con id=" + id);
+            const row = btn.closest("tr");
+            if (!row) {
+                abrirModal("No se pudo obtener la fila del " + tipo + ".");
+                return;
+            }
+
+            const detalle = getDetalleFila(tipo, row, id);
+            abrirModal(detalle);
         });
     });
 
-    // ====== INSPECCIONAR SELECCIONADOS (alert con IDs) ======
+    // ====== INSPECCIONAR SELECCIONADOS ======
     const inspectSelectedButtons = Array.from(document.querySelectorAll(".btn-inspect-selected"));
 
     inspectSelectedButtons.forEach(function (btn) {
@@ -486,12 +585,21 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
             if (marcados.length === 0) {
-                alert("No hay " + tipo + " seleccionados.");
+                abrirModal("No hay " + tipo + " seleccionados.");
                 return;
             }
 
-            const ids = marcados.map(function (ch) { return ch.value; });
-            alert("Inspeccionar " + tipo + " con ids: " + ids.join(", "));
+            let mensajes = [];
+            marcados.forEach(function (chk) {
+                const row = chk.closest("tr");
+                const id = chk.value;
+                if (!row) return;
+                const detalle = getDetalleFila(tipo, row, id);
+                mensajes.push(detalle);
+            });
+
+            const textoFinal = mensajes.join("\n\n-----------------------------\n\n");
+            abrirModal(textoFinal);
         });
     });
 });

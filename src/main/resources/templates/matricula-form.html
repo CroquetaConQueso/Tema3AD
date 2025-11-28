@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${matricula.id} != null ? 'Editar matrícula' : 'Nueva matrícula'">
+        Matrícula
+    </title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body class="form-body">
+
+<div class="form-container">
+    <h1 th:text="${matricula.id} != null ? 'Editar matrícula' : 'Nueva matrícula'"></h1>
+
+    <form th:action="@{/matriculas/guardar}"
+          th:object="${matricula}"
+          method="post"
+          class="form-layout">
+
+        <input type="hidden" th:field="*{id}" />
+
+        <div class="form-row">
+            <label for="estudiante">Estudiante</label>
+            <select id="estudiante" th:field="*{estudiante}">
+                <option th:each="e : ${estudiantes}"
+                        th:value="${e.id}"
+                        th:text="${e.nombre + ' ' + e.apellidos}">
+                    Ana López
+                </option>
+            </select>
+        </div>
+
+        <div class="form-row">
+            <label for="curso">Curso</label>
+            <select id="curso" th:field="*{curso}">
+                <option th:each="c : ${cursos}"
+                        th:value="${c.id}"
+                        th:text="${c.nombre}">
+                    Java Básico
+                </option>
+            </select>
+        </div>
+
+        <div class="form-row">
+            <label for="fechaMatricula">Fecha matrícula</label>
+            <input type="date" id="fechaMatricula" th:field="*{fechaMatricula}" />
+        </div>
+
+        <div class="form-row">
+            <label for="formaPago">Forma de pago</label>
+            <input type="text" id="formaPago" th:field="*{formaPago}" />
+        </div>
+
+        <div class="form-row form-row-inline">
+            <label for="pagado">Pagado</label>
+            <input type="checkbox" id="pagado" th:field="*{pagado}" />
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Guardar</button>
+            <a th:href="@{/?tab=matriculas}" class="btn btn-secondary">Volver</a>
+        </div>
+    </form>
+</div>
+
+</body>
+</html>
