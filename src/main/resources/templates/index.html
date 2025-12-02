@@ -1,247 +1,315 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Gestión Academia - AD Tema 3</title>
-
-    <link rel="stylesheet" th:href="@{/css/estilos.css}" href="/css/estilos.css">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de alumnos, cursos y matrículas</title>
+    <!-- Bootstrap para maquetación básica -->
+    <link rel="stylesheet"
+          th:href="@{https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css}">
+    <!-- Estilos personalizados del proyecto -->
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
 </head>
 <body>
 
-<header id="main-header">
-    <div class="logo-container">
-        <img src="/images/logo.png" alt="Logo empresa" class="logo">
-        <span class="app-title">Gestión de Academia</span>
+<header class="topbar">
+    <div class="topbar-logo">
+        <div class="logo-circle">IES</div>
+        <div>
+            <div class="topbar-title">Gestión académica</div>
+            <div class="topbar-subtitle">Estudiantes · Cursos · Matrículas</div>
+        </div>
     </div>
-    <div class="header-right">
-        <span class="empresa-nombre">Nombre de la Empresa</span>
+    <div class="topbar-right">
+        <span class="topbar-date"
+              th:text="${#dates.format(#dates.createNow(), 'dd/MM/yyyy')}">01/12/2025</span>
+        <span class="topbar-user">Departamento de Informática</span>
     </div>
 </header>
 
-<aside id="sidebar">
-    <nav class="sidebar-menu">
-        <ul>
-            <li class="sidebar-section-title">Secciones</li>
-            <li>
-                <a class="tab-button"
-                   th:href="@{/?tab=estudiantes}"
-                   th:classappend="${activeTab} == 'estudiantes' ? ' active' : ''">
-                    Estudiantes
-                </a>
-            </li>
-            <li>
-                <a class="tab-button"
-                   th:href="@{/?tab=cursos}"
-                   th:classappend="${activeTab} == 'cursos' ? ' active' : ''">
-                    Cursos
-                </a>
-            </li>
-            <li>
-                <a class="tab-button"
-                   th:href="@{/?tab=matriculas}"
-                   th:classappend="${activeTab} == 'matriculas' ? ' active' : ''">
-                    Matrículas
-                </a>
-            </li>
-        </ul>
+<aside class="sidebar">
+    <nav class="sidebar-nav nav flex-column">
+        <a class="nav-link"
+           th:classappend="${activeTab} == 'estudiantes' ? ' active' : ''"
+           th:href="@{/?tab=estudiantes}">
+            Estudiantes
+        </a>
+        <a class="nav-link"
+           th:classappend="${activeTab} == 'cursos' ? ' active' : ''"
+           th:href="@{/?tab=cursos}">
+            Cursos
+        </a>
+        <a class="nav-link"
+           th:classappend="${activeTab} == 'matriculas' ? ' active' : ''"
+           th:href="@{/?tab=matriculas}">
+            Matrículas
+        </a>
     </nav>
 </aside>
 
-<main id="content">
-    <!-- ==================== TAB ESTUDIANTES ==================== -->
-    <section id="tab-estudiantes"
-             class="tab-content"
-             th:classappend="${activeTab} == 'estudiantes' ? ' active' : ''">
-        <h2>Gestión de Estudiantes</h2>
+<main class="main">
 
-        <!-- Búsqueda / Selección Estudiantes -->
-        <form class="search-form"
-              th:action="@{/estudiantes/buscar}"
-              method="get">
-            <div class="search-grid">
-                <div class="form-group">
-                    <label for="dniEst">DNI</label>
-                    <input type="text" id="dniEst" name="dni"
-                           th:value="${filtroEstudiante != null ? filtroEstudiante.dni : ''}">
-                </div>
-                <div class="form-group">
-                    <label for="nombreEst">Nombre</label>
-                    <input type="text" id="nombreEst" name="nombre"
-                           th:value="${filtroEstudiante != null ? filtroEstudiante.nombre : ''}">
-                </div>
-                <div class="form-group">
-                    <label for="apellidosEst">Apellidos</label>
-                    <input type="text" id="apellidosEst" name="apellidos"
-                           th:value="${filtroEstudiante != null ? filtroEstudiante.apellidos : ''}">
-                </div>
-                <div class="form-group">
-                    <label for="emailEst">Email</label>
-                    <input type="text" id="emailEst" name="email"
-                           th:value="${filtroEstudiante != null ? filtroEstudiante.email : ''}">
-                </div>
-                <div class="form-group">
-                    <label for="activoEst">Activo</label>
-                    <select id="activoEst" name="activo">
-                        <option value="">(Todos)</option>
-                        <option value="true"
-                                th:selected="${filtroEstudiante != null ? filtroEstudiante.activo == true : false}">
-                            Sí
-                        </option>
-                        <option value="false"
-                                th:selected="${filtroEstudiante != null ? filtroEstudiante.activo == false : false}">
-                            No
-                        </option>
-                    </select>
-                </div>
+    <!-- ======================== ESTUDIANTES ======================== -->
+    <section th:if="${activeTab} == 'estudiantes'">
+        <h1 class="section-title">Estudiantes</h1>
+        <p class="section-subtitle">
+            Búsqueda y gestión de estudiantes del centro.
+        </p>
+
+        <!-- Formulario búsqueda estudiantes -->
+        <form id="filtro-estudiantes" class="search-form" th:action="@{/estudiantes/buscar}" method="get">
+            <div class="search-field">
+                <label class="search-label" for="dni">DNI</label>
+                <input id="dni" name="dni" type="text" class="search-input"
+                       th:value="${filtroEstudiante != null ? filtroEstudiante.dni : ''}">
+            </div>
+
+            <div class="search-field">
+                <label class="search-label" for="nombre">Nombre</label>
+                <input id="nombre" name="nombre" type="text" class="search-input"
+                       th:value="${filtroEstudiante != null ? filtroEstudiante.nombre : ''}">
+            </div>
+
+            <div class="search-field">
+                <label class="search-label" for="apellidos">Apellidos</label>
+                <input id="apellidos" name="apellidos" type="text" class="search-input"
+                       th:value="${filtroEstudiante != null ? filtroEstudiante.apellidos : ''}">
+            </div>
+
+            <div class="search-field">
+                <label class="search-label" for="email">Email</label>
+                <input id="email" name="email" type="text" class="search-input"
+                       th:value="${filtroEstudiante != null ? filtroEstudiante.email : ''}">
+            </div>
+
+            <div class="search-field">
+                <label class="search-label" for="activoEst">Activo</label>
+                <select id="activoEst" name="activo" class="search-input">
+                    <option value=""
+                            th:selected="${filtroEstudiante == null or filtroEstudiante.activo == null}">
+                        (Todos)
+                    </option>
+                    <option value="true"
+                            th:selected="${filtroEstudiante != null and filtroEstudiante.activo == true}">
+                        Sí
+                    </option>
+                    <option value="false"
+                            th:selected="${filtroEstudiante != null and filtroEstudiante.activo == false}">
+                        No
+                    </option>
+                </select>
             </div>
 
             <div class="search-actions">
-                <button type="submit" class="btn btn-primary">Buscar</button>
-                <a th:href="@{/?tab=estudiantes}" class="btn btn-secondary">Limpiar</a>
-                <a th:href="@{/estudiantes/nuevo}" class="btn btn-success">Nuevo estudiante</a>
+                <button type="submit" class="btn btn-buscar">Buscar</button>
+                <a th:href="@{/estudiantes/limpiar}" class="btn btn-limpiar">Limpiar filtros</a>
+                <a th:href="@{/estudiantes/nuevo}" class="btn btn-nuevo">Nuevo estudiante</a>
             </div>
         </form>
 
-        <!-- Listado + eliminación múltiple + inspección múltiple -->
-        <form class="list-form"
+        <!-- Tabla + acciones masivas estudiantes -->
+        <form id="formEstudiantesSeleccionados"
               th:action="@{/estudiantes/eliminar-multiples}"
               method="post">
-            <table class="data-table">
-                <thead>
-                <tr>
-                    <th><input type="checkbox" class="check-all"></th>
-                    <th>DNI</th>
-                    <th>Nombre</th>
-                    <th>Apellidos</th>
-                    <th>Fecha nacimiento</th>
-                    <th>Email</th>
-                    <th>Teléfono</th>
-                    <th>Fecha alta</th>
-                    <th>Activo</th>
-                    <th>Acciones</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:if="${listaEstudiantes == null or #lists.isEmpty(listaEstudiantes)}">
-                    <td colspan="10" class="empty-message">
-                        No hay resultados.
-                    </td>
-                </tr>
 
-                <tr th:each="estudiante : ${listaEstudiantes}">
-                    <td>
-                        <input type="checkbox"
-                               name="idsSeleccionados"
-                               th:value="${estudiante.id}">
-                    </td>
-                    <td th:text="${estudiante.dni}">12345678A</td>
-                    <td th:text="${estudiante.nombre}">Ana</td>
-                    <td th:text="${estudiante.apellidos}">López Martín</td>
-                    <td th:text="${#temporals.format(estudiante.fechaNacimiento, 'dd/MM/yyyy')}">
-                        10/05/2004
-                    </td>
-                    <td th:text="${estudiante.email}">ana@example.com</td>
-                    <td th:text="${estudiante.telefono}">600111222</td>
-                    <td th:text="${#temporals.format(estudiante.fechaAlta, 'dd/MM/yyyy')}">
-                        20/01/2025
-                    </td>
-                    <td th:text="${estudiante.activo ? 'Sí' : 'No'}">Sí</td>
-                    <td class="acciones">
-                        <button type="button"
-                                class="btn btn-info btn-inspect"
-                                data-tipo="estudiante"
-                                th:data-id="${estudiante.id}">
-                            Inspeccionar
-                        </button>
-                        <a th:href="@{/estudiantes/editar/{id}(id=${estudiante.id})}"
-                           class="btn btn-warning">
-                            Modificar
-                        </a>
-                        <a th:href="@{/estudiantes/eliminar/{id}(id=${estudiante.id})}"
-                           class="btn btn-danger">
-                            Eliminar
-                        </a>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-
-            <div class="bulk-actions">
+            <div class="search-actions mt-2">
+                <!-- Inspeccionar seleccionados -->
                 <button type="button"
-                        class="btn btn-info btn-inspect-selected"
-                        data-tipo="estudiantes">
+                        class="btn btn-inspeccionar-seleccionados"
+                        onclick="inspeccionarSeleccionados('estudiantes')">
                     Inspeccionar seleccionados
                 </button>
-                <button type="submit" class="btn btn-danger">
+
+                <button type="submit"
+                        class="btn btn-eliminar-seleccionados"
+                        onclick="return confirm('¿Eliminar los registros seleccionados?');">
                     Eliminar seleccionados
                 </button>
+
+                <button type="button"
+                        class="btn btn-exportar"
+                        onclick="exportarTabla('tabla-estudiantes','estudiantes.csv','csv')">
+                    Exportar CSV
+                </button>
+            </div>
+
+            <div class="tabla-wrapper">
+                <table id="tabla-estudiantes" class="tabla-datos">
+                    <thead>
+                    <tr>
+                        <th>
+                            <!-- Checkbox maestro -->
+                            <input type="checkbox"
+                                   onclick="marcarTodos(this, 'tabla-estudiantes')">
+                        </th>
+                        <th>ID</th>
+                        <th>DNI</th>
+                        <th>Nombre</th>
+                        <th>Apellidos</th>
+                        <th>Email</th>
+                        <th>Teléfono</th>
+                        <th>Fecha alta</th>
+                        <th>Activo</th>
+                        <th>Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="e : ${listaEstudiantes}">
+                        <td>
+                            <input type="checkbox"
+                                   name="idsSeleccionados"
+                                   th:value="${e.id}">
+                        </td>
+                        <td th:text="${e.id}">1</td>
+                        <td th:text="${e.dni}">12345678A</td>
+                        <td th:text="${e.nombre}">Nombre</td>
+                        <td th:text="${e.apellidos}">Apellidos</td>
+                        <td th:text="${e.email}">email@example.com</td>
+                        <td th:text="${e.telefono}">600000000</td>
+                        <td th:text="${e.fechaAlta != null ? #temporals.format(e.fechaAlta, 'dd/MM/yyyy') : ''}">
+                            10/01/2025
+                        </td>
+                        <td>
+                            <span th:text="${e.activo} ? 'Sí' : 'No'">Sí</span>
+                        </td>
+                        <td class="acciones">
+                            <!-- Inspeccionar fila -->
+                            <button type="button"
+                                    class="btn btn-inspeccionar me-1"
+                                    onclick="inspeccionarFila(this)"
+                                    th:attr="
+                                      data-tipo='Estudiante',
+                                      data-id=${e.id},
+                                      data-dni=${e.dni},
+                                      data-nombre=${e.nombre},
+                                      data-apellidos=${e.apellidos},
+                                      data-email=${e.email},
+                                      data-telefono=${e.telefono},
+                                      data-fechaalta=${e.fechaAlta != null ? #temporals.format(e.fechaAlta, 'dd/MM/yyyy') : ''},
+                                      data-activo=${e.activo} ? 'Sí' : 'No'">
+                                Inspeccionar
+                            </button>
+
+                            <a th:href="@{'/estudiantes/editar/' + ${e.id}}"
+                               class="btn btn-modificar me-1">
+                                Modificar
+                            </a>
+
+                            <a th:href="@{'/estudiantes/eliminar/' + ${e.id}}"
+                               class="btn btn-eliminar"
+                               onclick="return confirm('¿Eliminar este estudiante?');">
+                                Eliminar
+                            </a>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${listaEstudiantes == null or #lists.isEmpty(listaEstudiantes)}">
+                        <td colspan="10" class="text-center text-muted py-2">
+                            No hay estudiantes que cumplan los criterios.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
             </div>
         </form>
     </section>
 
-    <!-- ==================== TAB CURSOS ==================== -->
-    <section id="tab-cursos"
-             class="tab-content"
-             th:classappend="${activeTab} == 'cursos' ? ' active' : ''">
-        <h2>Gestión de Cursos</h2>
+    <!-- ======================== CURSOS ======================== -->
+    <section th:if="${activeTab} == 'cursos'">
+        <h1 class="section-title">Cursos</h1>
+        <p class="section-subtitle">
+            Gestión de la oferta formativa del centro.
+        </p>
 
-        <form class="search-form"
-              th:action="@{/cursos/buscar}"
-              method="get">
-            <div class="search-grid">
-                <div class="form-group">
-                    <label for="codigoCurso">Código</label>
-                    <input type="text" id="codigoCurso" name="codigo"
-                           th:value="${filtroCurso != null ? filtroCurso.codigo : ''}">
-                </div>
-                <div class="form-group">
-                    <label for="nombreCurso">Nombre</label>
-                    <input type="text" id="nombreCurso" name="nombre"
-                           th:value="${filtroCurso != null ? filtroCurso.nombre : ''}">
-                </div>
-                <div class="form-group">
-                    <label for="fechaInicioDesde">Fecha inicio desde</label>
-                    <input type="date" id="fechaInicioDesde" name="fechaInicioDesde"
-                           th:value="${filtroCurso != null ? filtroCurso.fechaInicioDesde : ''}">
-                </div>
-                <div class="form-group">
-                    <label for="fechaInicioHasta">Fecha inicio hasta</label>
-                    <input type="date" id="fechaInicioHasta" name="fechaInicioHasta"
-                           th:value="${filtroCurso != null ? filtroCurso.fechaInicioHasta : ''}">
-                </div>
-                <div class="form-group">
-                    <label for="activoCurso">Activo</label>
-                    <select id="activoCurso" name="activo">
-                        <option value="">(Todos)</option>
-                        <option value="true"
-                                th:selected="${filtroCurso != null ? filtroCurso.activo == true : false}">
-                            Sí
-                        </option>
-                        <option value="false"
-                                th:selected="${filtroCurso != null ? filtroCurso.activo == false : false}">
-                            No
-                        </option>
-                    </select>
-                </div>
+        <!-- Formulario búsqueda cursos -->
+        <form id="filtro-cursos" class="search-form" th:action="@{/cursos/buscar}" method="get">
+            <div class="search-field">
+                <label class="search-label" for="codigo">Código</label>
+                <input id="codigo" name="codigo" type="text" class="search-input"
+                       th:value="${filtroCurso != null ? filtroCurso.codigo : ''}">
+            </div>
+
+            <div class="search-field">
+                <label class="search-label" for="nombreCurso">Nombre</label>
+                <input id="nombreCurso" name="nombre" type="text" class="search-input"
+                       th:value="${filtroCurso != null ? filtroCurso.nombre : ''}">
+            </div>
+
+            <div class="search-field">
+                <label class="search-label" for="fechaInicioDesde">F. inicio desde</label>
+                <input id="fechaInicioDesde" name="fechaInicioDesde" type="date" class="search-input"
+                       th:value="${filtroCurso != null && filtroCurso.fechaInicioDesde != null ?
+                                 #temporals.format(filtroCurso.fechaInicioDesde, 'yyyy-MM-dd') : ''}">
+            </div>
+
+            <div class="search-field">
+                <label class="search-label" for="fechaInicioHasta">F. inicio hasta</label>
+                <input id="fechaInicioHasta" name="fechaInicioHasta" type="date" class="search-input"
+                       th:value="${filtroCurso != null && filtroCurso.fechaInicioHasta != null ?
+                                 #temporals.format(filtroCurso.fechaInicioHasta, 'yyyy-MM-dd') : ''}">
+            </div>
+
+            <div class="search-field">
+                <label class="search-label" for="activoCurso">Activo</label>
+                <select id="activoCurso" name="activo" class="search-input">
+                    <option value=""
+                            th:selected="${filtroCurso == null or filtroCurso.activo == null}">
+                        (Todos)
+                    </option>
+                    <option value="true"
+                            th:selected="${filtroCurso != null and filtroCurso.activo == true}">
+                        Sí
+                    </option>
+                    <option value="false"
+                            th:selected="${filtroCurso != null and filtroCurso.activo == false}">
+                        No
+                    </option>
+                </select>
             </div>
 
             <div class="search-actions">
-                <button type="submit" class="btn btn-primary">Buscar</button>
-                <a th:href="@{/?tab=cursos}" class="btn btn-secondary">Limpiar</a>
-                <a th:href="@{/cursos/nuevo}" class="btn btn-success">Nuevo curso</a>
+                <button type="submit" class="btn btn-buscar">Buscar</button>
+                <a th:href="@{/cursos/limpiar}" class="btn btn-limpiar">Limpiar filtros</a>
+                <a th:href="@{/cursos/nuevo}" class="btn btn-nuevo">Nuevo curso</a>
             </div>
         </form>
 
-        <form class="list-form"
+        <!-- Tabla + acciones masivas cursos -->
+        <form id="formCursosSeleccionados"
               th:action="@{/cursos/eliminar-multiples}"
               method="post">
-            <table class="data-table">
+
+            <div class="search-actions mt-2">
+                <button type="button"
+                        class="btn btn-inspeccionar-seleccionados"
+                        onclick="inspeccionarSeleccionados('cursos')">
+                    Inspeccionar seleccionados
+                </button>
+
+            <button type="submit"
+                    class="btn btn-eliminar-seleccionados"
+                    onclick="return confirm('¿Eliminar los cursos seleccionados?');">
+                Eliminar seleccionados
+            </button>
+
+            <button type="button"
+                    class="btn btn-exportar"
+                    onclick="exportarTabla('tabla-cursos','cursos.csv','csv')">
+                Exportar CSV
+            </button>
+        </div>
+
+        <div class="tabla-wrapper">
+            <table id="tabla-cursos" class="tabla-datos">
                 <thead>
                 <tr>
-                    <th><input type="checkbox" class="check-all"></th>
+                    <th>
+                        <input type="checkbox"
+                               onclick="marcarTodos(this, 'tabla-cursos')">
+                    </th>
+                    <th>ID</th>
                     <th>Código</th>
                     <th>Nombre</th>
+                    <th>Descripción</th>
                     <th>Fecha inicio</th>
                     <th>Fecha fin</th>
                     <th>Precio</th>
@@ -250,360 +318,262 @@
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:if="${listaCursos == null or #lists.isEmpty(listaCursos)}">
-                    <td colspan="8" class="empty-message">
-                        No hay resultados.
-                    </td>
-                </tr>
-
-                <tr th:each="curso : ${listaCursos}">
+                <tr th:each="c : ${listaCursos}">
                     <td>
                         <input type="checkbox"
                                name="idsSeleccionados"
-                               th:value="${curso.id}">
+                               th:value="${c.id}">
                     </td>
-                    <td th:text="${curso.codigo}">JAVA1</td>
-                    <td th:text="${curso.nombre}">Java Básico</td>
-                    <td th:text="${#temporals.format(curso.fechaInicio, 'dd/MM/yyyy')}">
-                        15/01/2025
+                    <td th:text="${c.id}">1</td>
+                    <td th:text="${c.codigo}">CURS01</td>
+                    <td th:text="${c.nombre}">Curso X</td>
+                    <td th:text="${c.descripcion}">Descripción</td>
+                    <td th:text="${c.fechaInicio != null ? #temporals.format(c.fechaInicio, 'dd/MM/yyyy') : ''}">
+                        01/02/2025
                     </td>
-                    <td th:text="${curso.fechaFin != null ? #temporals.format(curso.fechaFin, 'dd/MM/yyyy') : '-'}">
-                        30/03/2025
+                    <td th:text="${c.fechaFin != null ? #temporals.format(c.fechaFin, 'dd/MM/yyyy') : ''}">
+                        30/06/2025
                     </td>
-                    <td th:text="${curso.precio}">250.00</td>
-                    <td th:text="${curso.activo ? 'Sí' : 'No'}">Sí</td>
+                    <td th:text="${c.precio}">100.00</td>
+                    <td>
+                        <span th:text="${c.activo} ? 'Sí' : 'No'">Sí</span>
+                    </td>
                     <td class="acciones">
                         <button type="button"
-                                class="btn btn-info btn-inspect"
-                                data-tipo="curso"
-                                th:data-id="${curso.id}">
+                                class="btn btn-inspeccionar me-1"
+                                onclick="inspeccionarFila(this)"
+                                th:attr="
+                                  data-tipo='Curso',
+                                  data-id=${c.id},
+                                  data-codigo=${c.codigo},
+                                  data-nombre=${c.nombre},
+                                  data-descripcion=${c.descripcion},
+                                  data-fechainicio=${c.fechaInicio != null ? #temporals.format(c.fechaInicio, 'dd/MM/yyyy') : ''},
+                                  data-fechafin=${c.fechaFin != null ? #temporals.format(c.fechaFin, 'dd/MM/yyyy') : ''},
+                                  data-precio=${c.precio},
+                                  data-activo=${c.activo} ? 'Sí' : 'No'">
                             Inspeccionar
                         </button>
-                        <a th:href="@{/cursos/editar/{id}(id=${curso.id})}"
-                           class="btn btn-warning">
+
+                        <a th:href="@{'/cursos/editar/' + ${c.id}}"
+                           class="btn btn-modificar me-1">
                             Modificar
                         </a>
-                        <a th:href="@{/cursos/eliminar/{id}(id=${curso.id})}"
-                           class="btn btn-danger">
+
+                        <a th:href="@{'/cursos/eliminar/' + ${c.id}}"
+                           class="btn btn-eliminar"
+                           onclick="return confirm('¿Eliminar este curso?');">
                             Eliminar
                         </a>
                     </td>
                 </tr>
+
+                <tr th:if="${listaCursos == null or #lists.isEmpty(listaCursos)}">
+                    <td colspan="10" class="text-center text-muted py-2">
+                        No hay cursos que cumplan los criterios.
+                    </td>
+                </tr>
                 </tbody>
             </table>
-
-            <div class="bulk-actions">
-                <button type="button"
-                        class="btn btn-info btn-inspect-selected"
-                        data-tipo="cursos">
-                    Inspeccionar seleccionados
-                </button>
-                <button type="submit" class="btn btn-danger">
-                    Eliminar seleccionados
-                </button>
-            </div>
+        </div>
         </form>
     </section>
 
-    <!-- ==================== TAB MATRICULAS ==================== -->
-    <section id="tab-matriculas"
-             class="tab-content"
-             th:classappend="${activeTab} == 'matriculas' ? ' active' : ''">
-        <h2>Gestión de Matrículas</h2>
+    <!-- ======================== MATRÍCULAS ======================== -->
+    <section th:if="${activeTab} == 'matriculas'">
+        <h1 class="section-title">Matrículas</h1>
+        <p class="section-subtitle">
+            Relación entre estudiantes y cursos.
+        </p>
 
-        <form class="search-form"
-              th:action="@{/matriculas/buscar}"
-              method="get">
-            <div class="search-grid">
-                <div class="form-group">
-                    <label for="dniMat">DNI estudiante</label>
-                    <input type="text" id="dniMat" name="dniEstudiante"
-                           th:value="${filtroMatricula != null ? filtroMatricula.dniEstudiante : ''}">
-                </div>
-                <div class="form-group">
-                    <label for="codigoMat">Código curso</label>
-                    <input type="text" id="codigoMat" name="codigoCurso"
-                           th:value="${filtroMatricula != null ? filtroMatricula.codigoCurso : ''}">
-                </div>
-                <div class="form-group">
-                    <label for="fechaMatDesde">Fecha matrícula desde</label>
-                    <input type="date" id="fechaMatDesde" name="fechaDesde"
-                           th:value="${filtroMatricula != null ? filtroMatricula.fechaDesde : ''}">
-                </div>
-                <div class="form-group">
-                    <label for="fechaMatHasta">Fecha matrícula hasta</label>
-                    <input type="date" id="fechaMatHasta" name="fechaHasta"
-                           th:value="${filtroMatricula != null ? filtroMatricula.fechaHasta : ''}">
-                </div>
-                <div class="form-group">
-                    <label for="pagadoMat">Pagado</label>
-                    <select id="pagadoMat" name="pagado">
-                        <option value="">(Todos)</option>
-                        <option value="true"
-                                th:selected="${filtroMatricula != null ? filtroMatricula.pagado == true : false}">
-                            Sí
-                        </option>
-                        <option value="false"
-                                th:selected="${filtroMatricula != null ? filtroMatricula.pagado == false : false}">
-                            No
-                        </option>
-                    </select>
-                </div>
+        <!-- Formulario búsqueda matrículas -->
+        <form id="filtro-matriculas" class="search-form" th:action="@{/matriculas/buscar}" method="get">
+            <div class="search-field">
+                <label class="search-label" for="dniEst">DNI estudiante</label>
+                <input id="dniEst" name="dniEstudiante" type="text" class="search-input"
+                       th:value="${filtroMatricula != null ? filtroMatricula.dniEstudiante : ''}">
+            </div>
+
+            <div class="search-field">
+                <label class="search-label" for="codCurso">Código curso</label>
+                <input id="codCurso" name="codigoCurso" type="text" class="search-input"
+                       th:value="${filtroMatricula != null ? filtroMatricula.codigoCurso : ''}">
+            </div>
+
+            <div class="search-field">
+                <label class="search-label" for="fechaDesde">F. matrícula desde</label>
+                <input id="fechaDesde" name="fechaDesde" type="date" class="search-input"
+                       th:value="${filtroMatricula != null && filtroMatricula.fechaDesde != null ?
+                                 #temporals.format(filtroMatricula.fechaDesde, 'yyyy-MM-dd') : ''}">
+            </div>
+
+            <div class="search-field">
+                <label class="search-label" for="fechaHasta">F. matrícula hasta</label>
+                <input id="fechaHasta" name="fechaHasta" type="date" class="search-input"
+                       th:value="${filtroMatricula != null && filtroMatricula.fechaHasta != null ?
+                                 #temporals.format(filtroMatricula.fechaHasta, 'yyyy-MM-dd') : ''}">
+            </div>
+
+            <div class="search-field">
+                <label class="search-label" for="pagado">Pagado</label>
+                <select id="pagado" name="pagado" class="search-input">
+                    <option value=""
+                            th:selected="${filtroMatricula == null or filtroMatricula.pagado == null}">
+                        (Todos)
+                    </option>
+                    <option value="true"
+                            th:selected="${filtroMatricula != null and filtroMatricula.pagado == true}">
+                        Sí
+                    </option>
+                    <option value="false"
+                            th:selected="${filtroMatricula != null and filtroMatricula.pagado == false}">
+                        No
+                    </option>
+                </select>
             </div>
 
             <div class="search-actions">
-                <button type="submit" class="btn btn-primary">Buscar</button>
-                <a th:href="@{/?tab=matriculas}" class="btn btn-secondary">Limpiar</a>
-                <a th:href="@{/matriculas/nueva}" class="btn btn-success">Nueva matrícula</a>
+                <button type="submit" class="btn btn-buscar">Buscar</button>
+                <a th:href="@{/matriculas/limpiar}" class="btn btn-limpiar">Limpiar filtros</a>
+                <a th:href="@{/matriculas/nueva}" class="btn btn-nuevo">Nueva matrícula</a>
             </div>
         </form>
 
-        <form class="list-form"
+        <!-- Tabla + acciones masivas matrículas -->
+        <form id="formMatriculasSeleccionadas"
               th:action="@{/matriculas/eliminar-multiples}"
               method="post">
-            <table class="data-table">
-                <thead>
-                <tr>
-                    <th><input type="checkbox" class="check-all"></th>
-                    <th>Estudiante</th>
-                    <th>Curso</th>
-                    <th>Fecha matrícula</th>
-                    <th>Forma de pago</th>
-                    <th>Pagado</th>
-                    <th>Acciones</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:if="${listaMatriculas == null or #lists.isEmpty(listaMatriculas)}">
-                    <td colspan="7" class="empty-message">
-                        No hay resultados.
-                    </td>
-                </tr>
 
-                <tr th:each="matricula : ${listaMatriculas}">
-                    <td>
-                        <input type="checkbox"
-                               name="idsSeleccionados"
-                               th:value="${matricula.id}">
-                    </td>
-                    <td th:text="${matricula.estudiante != null ? matricula.estudiante.nombre + ' ' + matricula.estudiante.apellidos : '—'}">
-                        Ana López
-                    </td>
-                    <td th:text="${matricula.curso != null ? matricula.curso.nombre : '—'}">
-                        Java Básico
-                    </td>
-                    <td th:text="${#temporals.format(matricula.fechaMatricula, 'dd/MM/yyyy')}">
-                        16/01/2025
-                    </td>
-                    <td th:text="${matricula.formaPago}">Tarjeta</td>
-                    <td th:text="${matricula.pagado ? 'Sí' : 'No'}">Sí</td>
-                    <td class="acciones">
-                        <button type="button"
-                                class="btn btn-info btn-inspect"
-                                data-tipo="matricula"
-                                th:data-id="${matricula.id}">
-                            Inspeccionar
-                        </button>
-                        <a th:href="@{/matriculas/editar/{id}(id=${matricula.id})}"
-                           class="btn btn-warning">
-                            Modificar
-                        </a>
-                        <a th:href="@{/matriculas/eliminar/{id}(id=${matricula.id})}"
-                           class="btn btn-danger">
-                            Eliminar
-                        </a>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-
-            <div class="bulk-actions">
+            <div class="search-actions mt-2">
                 <button type="button"
-                        class="btn btn-info btn-inspect-selected"
-                        data-tipo="matriculas">
+                        class="btn btn-inspeccionar-seleccionados"
+                        onclick="inspeccionarSeleccionados('matriculas')">
                     Inspeccionar seleccionados
                 </button>
-                <button type="submit" class="btn btn-danger">
+
+                <button type="submit"
+                        class="btn btn-eliminar-seleccionados"
+                        onclick="return confirm('¿Eliminar las matrículas seleccionadas?');">
                     Eliminar seleccionados
                 </button>
+
+                <button type="button"
+                        class="btn btn-exportar"
+                        onclick="exportarTabla('tabla-matriculas','matriculas.csv','csv')">
+                    Exportar CSV
+                </button>
+            </div>
+
+            <div class="tabla-wrapper">
+                <table id="tabla-matriculas" class="tabla-datos">
+                    <thead>
+                    <tr>
+                        <th>
+                            <input type="checkbox"
+                                   onclick="marcarTodos(this, 'tabla-matriculas')">
+                        </th>
+                        <th>ID</th>
+                        <th>DNI</th>
+                        <th>Estudiante</th>
+                        <th>Código curso</th>
+                        <th>Curso</th>
+                        <th>F. matrícula</th>
+                        <th>Forma pago</th>
+                        <th>Pagado</th>
+                        <th>Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="m : ${listaMatriculas}">
+                        <td>
+                            <input type="checkbox"
+                                   name="idsSeleccionados"
+                                   th:value="${m.id}">
+                        </td>
+                        <td th:text="${m.id}">1</td>
+                        <td th:text="${m.estudiante != null ? m.estudiante.dni : ''}">12345678A</td>
+                        <td th:text="${m.estudiante != null ? m.estudiante.nombre + ' ' + m.estudiante.apellidos : ''}">
+                            Nombre Apellidos
+                        </td>
+                        <td th:text="${m.curso != null ? m.curso.codigo : ''}">CURS01</td>
+                        <td th:text="${m.curso != null ? m.curso.nombre : ''}">Curso X</td>
+                        <td th:text="${m.fechaMatricula != null ? #temporals.format(m.fechaMatricula, 'dd/MM/yyyy') : ''}">
+                            05/02/2025
+                        </td>
+                        <td th:text="${m.formaPago}">Tarjeta</td>
+                        <td>
+                            <span th:text="${m.pagado} ? 'Sí' : 'No'">Sí</span>
+                        </td>
+                        <td class="acciones">
+                            <button type="button"
+                                    class="btn btn-inspeccionar me-1"
+                                    onclick="inspeccionarFila(this)"
+                                    th:attr="
+                                      data-tipo='Matrícula',
+                                      data-id=${m.id},
+                                      data-dni=${m.estudiante != null ? m.estudiante.dni : ''},
+                                      data-nombre=${m.estudiante != null ? m.estudiante.nombre + ' ' + m.estudiante.apellidos : ''},
+                                      data-codigo=${m.curso != null ? m.curso.codigo : ''},
+                                      data-curso=${m.curso != null ? m.curso.nombre : ''},
+                                      data-fechamatricula=${m.fechaMatricula != null ? #temporals.format(m.fechaMatricula, 'dd/MM/yyyy') : ''},
+                                      data-formapago=${m.formaPago},
+                                      data-pagado=${m.pagado} ? 'Sí' : 'No'">
+                                Inspeccionar
+                            </button>
+
+                            <a th:href="@{'/matriculas/editar/' + ${m.id}}"
+                               class="btn btn-modificar me-1">
+                                Modificar
+                            </a>
+
+                            <a th:href="@{'/matriculas/eliminar/' + ${m.id}}"
+                               class="btn btn-eliminar"
+                               onclick="return confirm('¿Eliminar esta matrícula?');">
+                                Eliminar
+                            </a>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${listaMatriculas == null or #lists.isEmpty(listaMatriculas)}">
+                        <td colspan="10" class="text-center text-muted py-2">
+                            No hay matrículas que cumplan los criterios.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
             </div>
         </form>
     </section>
+
 </main>
 
-<!-- MODAL PARA INSPECCIÓN (individual o múltiple) -->
-<div id="inspect-modal" class="inspect-modal-overlay">
-    <div class="inspect-modal-box">
-        <div class="inspect-modal-header">
-            <span class="inspect-modal-title">Detalle de la selección</span>
-            <button type="button" class="inspect-modal-close">&times;</button>
+<footer class="footer-bar">
+    <div class="footer-inner">
+        <span>IES Ejemplo · Gestión de alumnos, cursos y matrículas</span>
+        <span class="footer-copy">&copy; 2025 Departamento de Informática</span>
+    </div>
+</footer>
+
+<!-- Modal de inspección (Bootstrap 5) -->
+<div class="modal fade" id="modalInspeccion" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Inspección de registros</h5>
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <pre id="contenidoInspeccion" class="modal-contenido"></pre>
+            </div>
         </div>
-        <div id="inspect-modal-body" class="inspect-modal-body"></div>
     </div>
 </div>
 
-<footer id="main-footer">
-    <p>
-        @Copyright. Carlos Torres León. Todos los derechos reservados Nombre de la empresa
-    </p>
-</footer>
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-    console.log("JS de index.html cargado.");
-
-    const modal = document.getElementById("inspect-modal");
-    const modalBody = document.getElementById("inspect-modal-body");
-    const modalClose = document.querySelector(".inspect-modal-close");
-
-    function abrirModal(texto) {
-        modalBody.textContent = texto;
-        modal.classList.add("open");
-    }
-
-    function cerrarModal() {
-        modal.classList.remove("open");
-        modalBody.textContent = "";
-    }
-
-    modalClose.addEventListener("click", cerrarModal);
-    modal.addEventListener("click", function (e) {
-        if (e.target === modal) {
-            cerrarModal();
-        }
-    });
-
-    // ====== CHECK-ALL POR TABLA ======
-    const checkAllBoxes = Array.from(document.querySelectorAll(".check-all"));
-
-    checkAllBoxes.forEach(function (checkAll) {
-        checkAll.addEventListener("change", function () {
-            const form = checkAll.closest(".list-form");
-            if (!form) return;
-
-            const checkboxes = Array.from(
-                form.querySelectorAll('tbody input[type="checkbox"][name="idsSeleccionados"]')
-            );
-
-            checkboxes.forEach(function (ch) {
-                ch.checked = checkAll.checked;
-            });
-        });
-    });
-
-    // ====== FUNCIÓN AUXILIAR: DETALLE POR FILA SEGÚN TIPO ======
-    function getDetalleFila(tipo, row, id) {
-        const celdas = row.querySelectorAll("td");
-        let detalle = "";
-
-        if (tipo === "estudiante" || tipo === "estudiantes") {
-            const dni      = celdas[1]?.textContent.trim() || "";
-            const nombre   = celdas[2]?.textContent.trim() || "";
-            const apellidos= celdas[3]?.textContent.trim() || "";
-            const fnac     = celdas[4]?.textContent.trim() || "";
-            const email    = celdas[5]?.textContent.trim() || "";
-            const telefono = celdas[6]?.textContent.trim() || "";
-            const falta    = celdas[7]?.textContent.trim() || "";
-            const activo   = celdas[8]?.textContent.trim() || "";
-
-            detalle =
-                "Estudiante (ID " + id + ")\n" +
-                "DNI: " + dni + "\n" +
-                "Nombre: " + nombre + "\n" +
-                "Apellidos: " + apellidos + "\n" +
-                "Fecha de nacimiento: " + fnac + "\n" +
-                "Email: " + email + "\n" +
-                "Teléfono: " + telefono + "\n" +
-                "Fecha de alta: " + falta + "\n" +
-                "Activo: " + activo;
-        } else if (tipo === "curso" || tipo === "cursos") {
-            const codigo   = celdas[1]?.textContent.trim() || "";
-            const nombre   = celdas[2]?.textContent.trim() || "";
-            const finicio  = celdas[3]?.textContent.trim() || "";
-            const ffin     = celdas[4]?.textContent.trim() || "";
-            const precio   = celdas[5]?.textContent.trim() || "";
-            const activo   = celdas[6]?.textContent.trim() || "";
-
-            detalle =
-                "Curso (ID " + id + ")\n" +
-                "Código: " + codigo + "\n" +
-                "Nombre: " + nombre + "\n" +
-                "Fecha inicio: " + finicio + "\n" +
-                "Fecha fin: " + ffin + "\n" +
-                "Precio: " + precio + "\n" +
-                "Activo: " + activo;
-        } else if (tipo === "matricula" || tipo === "matriculas") {
-            const estudiante = celdas[1]?.textContent.trim() || "";
-            const curso      = celdas[2]?.textContent.trim() || "";
-            const fmat       = celdas[3]?.textContent.trim() || "";
-            const formaPago  = celdas[4]?.textContent.trim() || "";
-            const pagado     = celdas[5]?.textContent.trim() || "";
-
-            detalle =
-                "Matrícula (ID " + id + ")\n" +
-                "Estudiante: " + estudiante + "\n" +
-                "Curso: " + curso + "\n" +
-                "Fecha de matrícula: " + fmat + "\n" +
-                "Forma de pago: " + formaPago + "\n" +
-                "Pagado: " + pagado;
-        } else {
-            detalle = "Elemento (ID " + id + ")";
-        }
-
-        return detalle;
-    }
-
-    // ====== INSPECCIONAR INDIVIDUAL ======
-    const inspectButtons = Array.from(document.querySelectorAll(".btn-inspect"));
-
-    inspectButtons.forEach(function (btn) {
-        btn.addEventListener("click", function () {
-            const tipo = btn.dataset.tipo || "elemento";
-            const id = btn.dataset.id;
-            const row = btn.closest("tr");
-            if (!row) {
-                abrirModal("No se pudo obtener la fila del " + tipo + ".");
-                return;
-            }
-
-            const detalle = getDetalleFila(tipo, row, id);
-            abrirModal(detalle);
-        });
-    });
-
-    // ====== INSPECCIONAR SELECCIONADOS ======
-    const inspectSelectedButtons = Array.from(document.querySelectorAll(".btn-inspect-selected"));
-
-    inspectSelectedButtons.forEach(function (btn) {
-        btn.addEventListener("click", function () {
-            const tipo = btn.dataset.tipo || "elementos";
-            const form = btn.closest(".list-form");
-            if (!form) return;
-
-            const marcados = Array.from(
-                form.querySelectorAll('tbody input[type="checkbox"][name="idsSeleccionados"]:checked')
-            );
-
-            if (marcados.length === 0) {
-                abrirModal("No hay " + tipo + " seleccionados.");
-                return;
-            }
-
-            let mensajes = [];
-            marcados.forEach(function (chk) {
-                const row = chk.closest("tr");
-                const id = chk.value;
-                if (!row) return;
-                const detalle = getDetalleFila(tipo, row, id);
-                mensajes.push(detalle);
-            });
-
-            const textoFinal = mensajes.join("\n\n-----------------------------\n\n");
-            abrirModal(textoFinal);
-        });
-    });
-});
-</script>
-
+<script th:src="@{https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js}"></script>
+<!-- JS de la aplicación -->
+<script th:src="@{/css/js/app.js}"></script>
 </body>
 </html>

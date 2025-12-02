@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${estudiante.idEstudiante} != null ? 'Editar estudiante' : 'Nuevo estudiante'">
+        Estudiante
+    </title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+          crossorigin="anonymous">
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body class="bg-body">
+
+<div class="container py-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-section-estudiantes text-light">
+            <h5 class="mb-0"
+                th:text="${estudiante.idEstudiante} != null ? 'Editar estudiante' : 'Nuevo estudiante'"></h5>
+        </div>
+        <div class="card-body">
+
+            <form th:action="@{/estudiantes/guardar}"
+                  th:object="${estudiante}"
+                  method="post"
+                  class="row g-3">
+
+                <input type="hidden" th:field="*{idEstudiante}"/>
+
+                <!-- DNI -->
+                <div class="col-md-4">
+                    <label for="dni" class="form-label">DNI</label>
+                    <input id="dni" type="text" th:field="*{dni}" class="form-control">
+                    <div class="text-danger small"
+                         th:if="${erroresEstudiante != null and erroresEstudiante['dni'] != null}"
+                         th:text="${erroresEstudiante['dni']}"></div>
+                </div>
+
+                <!-- Nombre -->
+                <div class="col-md-4">
+                    <label for="nombre" class="form-label">Nombre</label>
+                    <input id="nombre" type="text" th:field="*{nombre}" class="form-control">
+                    <div class="text-danger small"
+                         th:if="${erroresEstudiante != null and erroresEstudiante['nombre'] != null}"
+                         th:text="${erroresEstudiante['nombre']}"></div>
+                </div>
+
+                <!-- Apellidos -->
+                <div class="col-md-4">
+                    <label for="apellidos" class="form-label">Apellidos</label>
+                    <input id="apellidos" type="text" th:field="*{apellidos}" class="form-control">
+                    <div class="text-danger small"
+                         th:if="${erroresEstudiante != null and erroresEstudiante['apellidos'] != null}"
+                         th:text="${erroresEstudiante['apellidos']}"></div>
+                </div>
+
+                <!-- Fecha nacimiento -->
+                <div class="col-md-4">
+                    <label for="fechaNacimiento" class="form-label">Fecha nacimiento</label>
+                    <input id="fechaNacimiento" type="date" th:field="*{fechaNacimiento}" class="form-control">
+                    <div class="text-danger small"
+                         th:if="${erroresEstudiante != null and erroresEstudiante['fechaNacimiento'] != null}"
+                         th:text="${erroresEstudiante['fechaNacimiento']}"></div>
+                </div>
+
+                <!-- Email -->
+                <div class="col-md-4">
+                    <label for="email" class="form-label">Email</label>
+                    <input id="email" type="email" th:field="*{email}" class="form-control">
+                    <div class="text-danger small"
+                         th:if="${erroresEstudiante != null and erroresEstudiante['email'] != null}"
+                         th:text="${erroresEstudiante['email']}"></div>
+                </div>
+
+                <!-- Teléfono -->
+                <div class="col-md-4">
+                    <label for="telefono" class="form-label">Teléfono</label>
+                    <input id="telefono" type="text" th:field="*{telefono}" class="form-control">
+                    <div class="text-danger small"
+                         th:if="${erroresEstudiante != null and erroresEstudiante['telefono'] != null}"
+                         th:text="${erroresEstudiante['telefono']}"></div>
+                </div>
+
+                <!-- Fecha alta -->
+                <div class="col-md-4">
+                    <label for="fechaAlta" class="form-label">Fecha alta</label>
+                    <input id="fechaAlta" type="date" th:field="*{fechaAlta}" class="form-control">
+                    <div class="text-danger small"
+                         th:if="${erroresEstudiante != null and erroresEstudiante['fechaAlta'] != null}"
+                         th:text="${erroresEstudiante['fechaAlta']}"></div>
+                </div>
+
+                <!-- Activo -->
+                <div class="col-md-4 d-flex align-items-end">
+                    <div class="form-check">
+                        <input id="activo" type="checkbox" th:field="*{activo}" class="form-check-input">
+                        <label class="form-check-label" for="activo">Activo</label>
+                    </div>
+                </div>
+
+                <!-- Botones -->
+                <div class="col-12 d-flex justify-content-end gap-2 mt-3">
+                    <a th:href="@{/?tab=estudiantes}" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+</body>
+</html>

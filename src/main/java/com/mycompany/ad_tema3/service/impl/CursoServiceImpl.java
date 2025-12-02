@@ -22,12 +22,13 @@ public class CursoServiceImpl implements CursoService {
 
     @Override
     public List<Curso> buscar(FiltroCurso filtro) {
-        // NUEVO: si no hay filtro -> TODOS
+        // Si no hay filtro -> devolver todos
         if (filtro == null || !filtro.tieneCriterios()) {
             return repo.findAll();
         }
 
         List<Curso> todos = repo.findAll();
+        final Boolean activoFiltro = filtro.getActivo(); // puede ser null
 
         return todos.stream()
                 .filter(c -> coincideTexto(filtro.getCodigo(), c.getCodigo()))
@@ -36,14 +37,18 @@ public class CursoServiceImpl implements CursoService {
                         filtro.getFechaInicioDesde(),
                         filtro.getFechaInicioHasta(),
                         c.getFechaInicio()))
-                .filter(c -> filtro.getActivo() == null
-                        || c.isActivo() == filtro.getActivo())
+                .filter(c ->
+                        // si no hay filtro por activo, pasa todo
+                        activoFiltro == null
+                                // si hay filtro, comparamos con el boolean del curso
+                                || (activoFiltro ? c.isActivo() : !c.isActivo())
+                )
                 .collect(Collectors.toList());
     }
 
     private boolean coincideTexto(String filtro, String valor) {
         if (filtro == null || filtro.isBlank()) {
-            return true;
+            return true; // sin filtro -> siempre coincide
         }
         if (valor == null) return false;
         return valor.toLowerCase().contains(filtro.toLowerCase());
@@ -58,6 +63,7 @@ public class CursoServiceImpl implements CursoService {
 
     @Override
     public Curso guardar(Curso curso) {
+        // descripcion puede ser null, la BD lo permite
         return repo.save(curso);
     }
 
